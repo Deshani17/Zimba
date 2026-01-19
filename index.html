@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tap & Earn – Web Ready</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(to bottom, #f0f8ff, #87cefa);
+    }
+    h1 { margin-top: 20px; color: #333; }
+    #score { font-size: 3em; margin: 15px 0; color: #ff4500; }
+    .btn {
+        padding: 15px 30px; font-size: 1.3em; cursor: pointer;
+        border: none; border-radius: 12px; margin: 8px;
+        color: white; background-color: #4CAF50; transition: all 0.2s;
+    }
+    .btn:hover { transform: scale(1.1); }
+    #resetBtn { background-color: #f44336; }
+    #leaderboard {
+        margin-top: 20px; width: 90%; max-width: 400px;
+        margin-left:auto; margin-right:auto; background-color:#fff;
+        padding: 10px; border-radius: 10px; box-shadow:0 0 10px #aaa;
+    }
+    #leaderboard h3 { margin: 0 0 10px 0; }
+    .ads {
+        width: 90%; max-width: 400px; height: 100px; margin: 15px auto;
+        background-color: #ccc; display:flex; justify-content:center;
+        align-items:center; color:#555; font-weight:bold; border-radius:10px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Tap & Earn – Web Ready</h1>
+<p>Score: <span id="score">0</span></p>
+
+<button class="btn" id="tapButton">Tap +1</button>
+<button class="btn" id="doubleTapButton">Double Tap +2</button>
+<button class="btn" id="megaTapButton">Mega Tap +5</button>
+<button class="btn" id="autoClickButton">Buy Auto-Click (50)</button>
+<button class="btn" id="resetBtn">Reset Score</button>
+
+<div class="ads" id="adTop">Ad Placeholder Top</div>
+
+<div id="leaderboard">
+    <h3>Leaderboard</h3>
+    <ol id="topScores"></ol>
+</div>
+
+<div class="ads" id="adBottom">Ad Placeholder Bottom</div>
+
+<script>
+let score = 0;
+let autoClickCost = 50;
+let autoClickActive = false;
+
+// Load saved score
+if(localStorage.getItem('tapScore')){
+    score = parseInt(localStorage.getItem('tapScore'));
+}
+updateScore();
+
+// Buttons
+const tapButton = document.getElementById('tapButton');
+const doubleTapButton = document.getElementById('doubleTapButton');
+const megaTapButton = document.getElementById('megaTapButton');
+const autoClickButton = document.getElementById('autoClickButton');
+const resetBtn = document.getElementById('resetBtn');
+
+// Tap actions
+tapButton.addEventListener('click', () => { score += 1; updateScore(); });
+doubleTapButton.addEventListener('click', () => { score += 2; updateScore(); });
+megaTapButton.addEventListener('click', () => { score += 5; updateScore(); });
+
+// Reset
+resetBtn.addEventListener('click', () => {
+    if(confirm("Reset score?")){
+        score = 0; autoClickActive = false;
+        updateScore();
+    }
+});
+
+// Auto-click
+autoClickButton.addEventListener('click', () => {
+    if(score >= autoClickCost && !autoClickActive){
+        score -= autoClickCost;
+        autoClickActive = true;
+        updateScore();
+        setInterval(()=>{ score += 1; updateScore(); },2000);
+        alert("Auto-click activated!");
+    } else if(autoClickActive){
+        alert("Auto-click already active!");
+    } else {
+        alert("Not enough points!");
+    }
+});
+
+// Update score & leaderboard
+function updateScore(){
+    document.getElementById('score').textContent = score;
+    localStorage.setItem('tapScore', score);
+    updateLeaderboard();
+}
+
+// Leaderboard
+function updateLeaderboard(){
+    let leaderboard = JSON.parse(localStorage.getItem('leaderboard')) || [];
+    leaderboard.push(score);
+    leaderboard = leaderboard.sort((a,b)=>b-a).slice(0,5); // top 5
+    localStorage.setItem('leaderboard', JSON.stringify(leaderboard));
+    const topScoresEl = document.getElementById('topScores');
+    topScoresEl.innerHTML = '';
+    leaderboard.forEach(s => {
+        const li = document.createElement('li');
+        li.textContent = s;
+        topScoresEl.appendChild(li);
+    });
+}
+
+// Ads ready for Google AdSense
+// Replace innerHTML of adTop/adBottom with AdSense code later
+</script>
+
+</body>
+</html>
