@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tap and Earn</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body { font-family: Arial; text-align: center; margin:0; padding:0; background: linear-gradient(to bottom,#f0f8ff,#cfe0fc); overflow-x:hidden; }
+h1{margin:15px;color:#333;} h2{margin:10px;color:#555;}
+#tapButton{width:180px;height:180px;font-size:24px;margin:20px auto;border-radius:50%;background:#ff5722;color:white;border:none;box-shadow:0px 5px 15px rgba(0,0,0,0.2);transition:transform 0.1s;position:relative;z-index:1;}
+#tapButton:active{transform:scale(0.9);}
+#banner{width:100%;height:60px;margin-top:20px;}
+#restart{display:none;padding:10px 20px;font-size:20px;margin-top:20px;background:#4CAF50;color:white;border:none;border-radius:10px;}
+.particle{position:absolute;width:10px;height:10px;background:gold;border-radius:50%;pointer-events:none;z-index:999;}
+</style>
+</head>
+<body>
+
+<h1>Tap and Earn</h1>
+<h2 id="timer">Time: 30</h2>
+<h2 id="score">Score: 0</h2>
+
+<button id="tapButton">TAP</button>
+<button id="restart">Restart</button>
+
+<!-- Banner Ad Placeholder -->
+<div id="banner">
+  <!-- Replace with real AdSense code -->
+  Banner Ad Here
+</div>
+
+<audio id="tapSound" src="https://www.soundjay.com/button/sounds/button-16.mp3"></audio>
+
+<script>
+let score=0,time=30,countdown;
+const scoreText=document.getElementById('score');
+const timerText=document.getElementById('timer');
+const tapButton=document.getElementById('tapButton');
+const restartBtn=document.getElementById('restart');
+const tapSound=document.getElementById('tapSound');
+
+function spawnParticle(x,y){
+  const particle=document.createElement('div');
+  particle.className='particle';
+  particle.style.left=x+'px';
+  particle.style.top=y+'px';
+  document.body.appendChild(particle);
+  setTimeout(()=>particle.remove(),500);
+}
+
+function startTimer(){
+  countdown=setInterval(()=>{
+    time--;
+    timerText.textContent="Time: "+time;
+    if(time<=0){
+      clearInterval(countdown);
+      tapButton.disabled=true;
+      alert("Game Over! Your score: "+score);
+      window.open("https://example.com","_blank"); // popup ad
+      restartBtn.style.display="inline-block";
+    }
+  },1000);
+}
+
+tapButton.addEventListener('click',(e)=>{
+  score++;
+  scoreText.textContent="Score: "+score;
+  tapSound.play();
+  spawnParticle(e.clientX-5,e.clientY-5);
+});
+
+restartBtn.addEventListener('click',()=>{
+  score=0;time=30;
+  scoreText.textContent="Score: 0";
+  timerText.textContent="Time: 30";
+  tapButton.disabled=false;
+  restartBtn.style.display="none";
+  startTimer();
+});
+
+startTimer();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(()=>console.log('SW Registered'));
+}
+</script>
+
+</body>
+</html>
